@@ -425,8 +425,9 @@ function scrollToGames() {
     }
 }
 
-function showSupport() {
-    showToast("Support center coming soon!", "info");
+async function showSupport() {
+    closeMobileMenu();
+    await loadPage("support");
 }
 
 function showGameDetail(game) {
