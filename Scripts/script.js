@@ -486,7 +486,7 @@ function getSupportAssistantReply(rawMessage) {
     if (/password|gmail|reset email|recovery email/i.test(message)) {
         return "Password authentication and reset emails are handled by Firebase Authentication. For a forgotten password, use Recover Password and enter the Gmail address associated with your account. For a password change while signed in, use Dashboard → Security.";
     }
-    if (/link(ed)? game|connect.*game|game.*connect|game.*link|not.*appear|missing game/i.test(message)) {
+    if (/link(?:ed)?\\s+(?:a\\s+)?game|connect.*game|game.*connect|game.*link|not.*appear|missing game/i.test(message)) {
         return "To link a game, open a supported SSIA game, sign in through its SSIAVerse account flow using the same account as the website, then return to the website and open Dashboard → Linked Games. If a game is missing, check that it supports linking, that both sign-ins use the same account, and that your connection is working. Cloud saves appear separately under Cloud Saves.";
     }
     if (/cloud save|save data|save.*sync|sync.*save/i.test(message)) {
