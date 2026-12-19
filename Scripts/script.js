@@ -234,6 +234,12 @@ async function loadPage(pageName) {
     const pageRoot = document.getElementById("pageRoot");
     if (!pageRoot) return;
 
+    // Remove the previous page's body-mounted support controls during navigation.
+    const oldSupportFab = document.getElementById("supportChatFab");
+    const oldSupportPanel = document.getElementById("supportChatWindow");
+    if (oldSupportFab) oldSupportFab.remove();
+    if (oldSupportPanel) oldSupportPanel.remove();
+
     pageRoot.innerHTML = '<div class="loading-state"><p>Loading page...</p></div>';
     try {
         const pageHtml = await fetchHtml("Pages/" + pageName + ".html");
@@ -431,10 +437,29 @@ function scrollToGames() {
 // account-data access. It only answers topics documented by SSIAVerse Support.
 function initSupportAssistant(root) {
     const scope = root || document;
-    const fab = scope.querySelector("#supportChatFab");
-    const panel = scope.querySelector("#supportChatWindow");
-    const messages = scope.querySelector("#supportChatMessages");
-    if (!fab || !panel || !messages || panel.dataset.initialized === "true") return;
+    const fab = scope.querySelector("#supportChatFab") || document.getElementById("supportChatFab");
+    const panel = scope.querySelector("#supportChatWindow") || document.getElementById("supportChatWindow");
+    const messages = panel && panel.querySelector("#supportChatMessages");
+    if (!fab || !panel || !messages) return;
+
+    // Mount fixed controls directly under body so page-level layout, transforms,
+    // overflow, and stacking contexts cannot cover or clip the floating launcher.
+    if (fab.parentElement !== document.body) document.body.appendChild(fab);
+    if (panel.parentElement !== document.body) document.body.appendChild(panel);
+
+    if (fab.dataset.listenerAttached !== "true") {
+        fab.addEventListener("click", function() {
+            toggleSupportChat(true);
+        });
+        fab.dataset.listenerAttached = "true";
+    }
+    const closeButton = panel.querySelector(".support-chat-close");
+    if (closeButton && closeButton.dataset.listenerAttached !== "true") {
+        closeButton.addEventListener("click", function() {
+            toggleSupportChat(false);
+        });
+        closeButton.dataset.listenerAttached = "true";
+    }
     panel.dataset.initialized = "true";
     messages.scrollTop = messages.scrollHeight;
 }
