@@ -234,12 +234,6 @@ async function loadPage(pageName) {
     const pageRoot = document.getElementById("pageRoot");
     if (!pageRoot) return;
 
-    // Remove the previous page's body-mounted support controls during navigation.
-    const oldSupportFab = document.getElementById("supportChatFab");
-    const oldSupportPanel = document.getElementById("supportChatWindow");
-    if (oldSupportFab) oldSupportFab.remove();
-    if (oldSupportPanel) oldSupportPanel.remove();
-
     pageRoot.innerHTML = '<div class="loading-state"><p>Loading page...</p></div>';
     try {
         const pageHtml = await fetchHtml("Pages/" + pageName + ".html");
@@ -437,45 +431,32 @@ function scrollToGames() {
 // account-data access. It only answers topics documented by SSIAVerse Support.
 function initSupportAssistant(root) {
     const scope = root || document;
-    const fab = scope.querySelector("#supportChatFab") || document.getElementById("supportChatFab");
-    const panel = scope.querySelector("#supportChatWindow") || document.getElementById("supportChatWindow");
-    const messages = panel && panel.querySelector("#supportChatMessages");
-    if (!fab || !panel || !messages) return;
+    const assistant = scope.querySelector("#supportAssistant");
+    if (!assistant || assistant.dataset.initialized === "true") return;
 
-    // Mount fixed controls directly under body so page-level layout, transforms,
-    // overflow, and stacking contexts cannot cover or clip the floating launcher.
-    if (fab.parentElement !== document.body) document.body.appendChild(fab);
-    if (panel.parentElement !== document.body) document.body.appendChild(panel);
+    const messages = assistant.querySelector("#supportChatMessages");
+    const form = assistant.querySelector("#supportChatForm");
+    const input = assistant.querySelector("#supportChatInput");
+    const quickQuestions = assistant.querySelectorAll("[data-support-question]");
+    if (!messages || !form || !input) return;
 
-    if (fab.dataset.listenerAttached !== "true") {
-        fab.addEventListener("click", function() {
-            toggleSupportChat(true);
+    form.addEventListener("submit", function(event) {
+        event.preventDefault();
+        const question = input.value.trim();
+        if (!question) return;
+        input.value = "";
+        handleSupportAssistantMessage(question);
+        input.focus();
+    });
+
+    quickQuestions.forEach(function(button) {
+        button.addEventListener("click", function() {
+            handleSupportAssistantMessage(button.getAttribute("data-support-question"));
         });
-        fab.dataset.listenerAttached = "true";
-    }
-    const closeButton = panel.querySelector(".support-chat-close");
-    if (closeButton && closeButton.dataset.listenerAttached !== "true") {
-        closeButton.addEventListener("click", function() {
-            toggleSupportChat(false);
-        });
-        closeButton.dataset.listenerAttached = "true";
-    }
-    panel.dataset.initialized = "true";
+    });
+
+    assistant.dataset.initialized = "true";
     messages.scrollTop = messages.scrollHeight;
-}
-
-function toggleSupportChat(open) {
-    const panel = document.getElementById("supportChatWindow");
-    const fab = document.getElementById("supportChatFab");
-    const input = document.getElementById("supportChatInput");
-    if (!panel || !fab) return;
-    const shouldOpen = typeof open === "boolean" ? open : !panel.classList.contains("is-open");
-    panel.classList.toggle("is-open", shouldOpen);
-    panel.setAttribute("aria-hidden", String(!shouldOpen));
-    fab.setAttribute("aria-expanded", String(shouldOpen));
-    fab.setAttribute("aria-label", shouldOpen ? "Close SSIAVerse Support Assistant" : "Open SSIAVerse Support Assistant");
-    fab.innerHTML = shouldOpen ? '<i class="fas fa-comment-dots"></i>' : '<i class="fas fa-comment-dots"></i>';
-    if (shouldOpen && input) window.setTimeout(function() { input.focus(); }, 50);
 }
 
 function appendSupportChatMessage(text, sender) {
