@@ -16,14 +16,14 @@
                 <i class="fas fa-sign-in-alt"></i> Sign In
             </button>
         </div>
-        <button class="mobile-menu-btn" id="mobileMenuBtn" onclick="toggleMobileMenu()">
+        <button class="mobile-menu-btn" id="mobileMenuBtn" type="button" aria-label="Open navigation menu" aria-controls="mobileMenuOverlay" aria-expanded="false" onclick="toggleMobileMenu()">
             <i class="fas fa-bars"></i>
         </button>
     </div>
 </nav>
 
-<div class="modal-overlay" id="mobileMenuOverlay" style="z-index:999;align-items:flex-start;padding-top:70px;">
-    <div style="background:var(--bg-card);border:1px solid rgba(99,102,241,0.2);border-radius:0 0 16px 16px;width:100%;max-width:400px;margin:0 auto;padding:1rem;">
+<div class="modal-overlay" id="mobileMenuOverlay" role="dialog" aria-modal="true" aria-label="Main navigation" style="z-index:1100;align-items:flex-start;padding-top:78px;">
+    <div class="mobile-menu-panel" style="background:var(--bg-card);border:1px solid rgba(99,102,241,0.2);border-radius:16px;width:calc(100% - 2rem);max-width:420px;margin:0 auto;padding:1rem;box-shadow:0 20px 50px rgba(0,0,0,0.45);" onclick="event.stopPropagation()">
         <div style="display:flex;flex-direction:column;gap:0.5rem;">
             <a href="#" class="nav-link" style="padding:0.75rem;border-radius:8px;" onclick="showHome();closeMobileMenu();return false;"><i class="fas fa-home"></i> Home</a>
             <a href="#games" class="nav-link" style="padding:0.75rem;border-radius:8px;" onclick="scrollToGames();closeMobileMenu();return false;"><i class="fas fa-gamepad"></i> Games</a>
