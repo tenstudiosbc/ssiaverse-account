@@ -92,11 +92,36 @@ window.addEventListener("scroll", function() {
 // ==================== MOBILE MENU ====================
 function toggleMobileMenu() {
     const overlay = document.getElementById("mobileMenuOverlay");
-    overlay.classList.toggle("active");
+    const button = document.getElementById("mobileMenuBtn");
+    if (!overlay) return;
+    const isOpen = overlay.classList.toggle("active");
+    if (button) {
+        button.setAttribute("aria-expanded", String(isOpen));
+        button.setAttribute("aria-label", isOpen ? "Close navigation menu" : "Open navigation menu");
+        const icon = button.querySelector("i");
+        if (icon) {
+            icon.classList.toggle("fa-bars", !isOpen);
+            icon.classList.toggle("fa-times", isOpen);
+        }
+    }
 }
 function closeMobileMenu() {
-    document.getElementById("mobileMenuOverlay").classList.remove("active");
+    const overlay = document.getElementById("mobileMenuOverlay");
+    const button = document.getElementById("mobileMenuBtn");
+    if (overlay) overlay.classList.remove("active");
+    if (button) {
+        button.setAttribute("aria-expanded", "false");
+        button.setAttribute("aria-label", "Open navigation menu");
+        const icon = button.querySelector("i");
+        if (icon) {
+            icon.classList.add("fa-bars");
+            icon.classList.remove("fa-times");
+        }
+    }
 }
+document.addEventListener("keydown", function(event) {
+    if (event.key === "Escape") closeMobileMenu();
+});
 
 // ==================== TOAST NOTIFICATIONS ====================
 function showToast(message, type) {
@@ -210,13 +235,9 @@ async function loadPage(pageName) {
 }
 
 async function initLoadedComponents(root = document) {
-    const mobileMenuBtn = root.querySelector("#mobileMenuBtn");
-    if (mobileMenuBtn) {
-        mobileMenuBtn.addEventListener("click", function() {
-            toggleMobileMenu();
-        });
-    }
-
+    // The menu button uses its inline handler in Components/nav.html.
+    // Do not attach a second click listener here: double toggling caused the menu
+    // to open and immediately close on mobile and desktop.
     const overlays = root.querySelectorAll(".modal-overlay");
     overlays.forEach(function(overlay) {
         overlay.addEventListener("click", function(e) {
