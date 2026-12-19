@@ -239,6 +239,7 @@ async function loadPage(pageName) {
         const pageHtml = await fetchHtml("Pages/" + pageName + ".html");
         pageRoot.innerHTML = pageHtml;
         activateCloudflareEmailProtection(pageRoot);
+        if (pageName === "support") initSupportAssistant(pageRoot);
         await loadComponentsInRoot(pageRoot);
 
         // FIX: Only auto-activate dashboard elements if this IS the dashboard page
@@ -423,6 +424,109 @@ function scrollToGames() {
     if (target) {
         target.scrollIntoView({ behavior: "smooth" });
     }
+}
+
+// ==================== SCRIPTED SUPPORT ASSISTANT ====================
+// Local, rule-based FAQ helper. No AI model, API key, network request, or
+// account-data access. It only answers topics documented by SSIAVerse Support.
+function initSupportAssistant(root) {
+    const scope = root || document;
+    const fab = scope.querySelector("#supportChatFab");
+    const panel = scope.querySelector("#supportChatWindow");
+    const messages = scope.querySelector("#supportChatMessages");
+    if (!fab || !panel || !messages || panel.dataset.initialized === "true") return;
+    panel.dataset.initialized = "true";
+    messages.scrollTop = messages.scrollHeight;
+}
+
+function toggleSupportChat(open) {
+    const panel = document.getElementById("supportChatWindow");
+    const fab = document.getElementById("supportChatFab");
+    const input = document.getElementById("supportChatInput");
+    if (!panel || !fab) return;
+    const shouldOpen = typeof open === "boolean" ? open : !panel.classList.contains("is-open");
+    panel.classList.toggle("is-open", shouldOpen);
+    panel.setAttribute("aria-hidden", String(!shouldOpen));
+    fab.setAttribute("aria-expanded", String(shouldOpen));
+    fab.setAttribute("aria-label", shouldOpen ? "Close SSIAVerse Support Assistant" : "Open SSIAVerse Support Assistant");
+    fab.innerHTML = shouldOpen ? '<i class="fas fa-comment-dots"></i>' : '<i class="fas fa-comment-dots"></i>';
+    if (shouldOpen && input) window.setTimeout(function() { input.focus(); }, 50);
+}
+
+function appendSupportChatMessage(text, sender) {
+    const messages = document.getElementById("supportChatMessages");
+    if (!messages) return;
+    const bubble = document.createElement("div");
+    bubble.className = "support-chat-message " + (sender === "user" ? "user" : "bot");
+    bubble.textContent = text;
+    messages.appendChild(bubble);
+    messages.scrollTop = messages.scrollHeight;
+}
+
+function getSupportAssistantReply(rawMessage) {
+    const message = String(rawMessage || "").toLowerCase().trim();
+    if (!message) return "Please type a question about your SSIAVerse Account.";
+
+    const siteTerms = /(ssiaverse|account|sign.?in|log.?in|password|reset|recover|recovery|gmail|firebase|profile|username|display name|bio|delete|delet|linked game|link game|game link|cloud save|save data|support|email|verification|authentication|dashboard|security)/i;
+    const greeting = /^(hi|hello|hey|good morning|good afternoon|good evening|help)[!. ]*$/i;
+    if (greeting.test(message)) {
+        return "Hello! I can help with SSIAVerse Account registration, profile settings, linked games, cloud saves, and password recovery or changes. Try asking one of those questions.";
+    }
+
+    if (!siteTerms.test(message)) {
+        return "I'm sorry, but I can only help with the SSIAVerse Account website and its documented support topics. I can't answer general questions or assist with unrelated subjects. Please ask about account management, linked games, cloud saves, or passwords.";
+    }
+
+    if (/reset|forgot|forget|recover|recovery|can't sign in|cannot sign in|locked out/i.test(message) && /password|sign.?in|account|gmail|recover|reset/i.test(message)) {
+        return "To reset a forgotten password:\n1. Open Sign In and choose Recover Password.\n2. Enter the @gmail.com address associated with your Firebase account.\n3. Select Send Recovery Link.\n4. Check your Gmail inbox (and Spam/Promotions) for Firebase's reset email and follow its instructions.\n\nThe current reset form expects your Gmail address, not a username or recovery code.";
+    }
+    if (/change|update|new password|current password/i.test(message) && /password/i.test(message)) {
+        return "To change your password while signed in:\n1. Open your Account Dashboard.\n2. Select Security in the sidebar.\n3. Enter your current password, new password, and confirmation.\n4. Select Change Password.\n\nThe website reauthenticates you with your current password before Firebase updates it. The current form enforces a minimum of 6 characters; a unique password of at least 8 characters is recommended.";
+    }
+    if (/password|gmail|reset email|recovery email/i.test(message)) {
+        return "Password authentication and reset emails are handled by Firebase Authentication. For a forgotten password, use Recover Password and enter the Gmail address associated with your account. For a password change while signed in, use Dashboard → Security.";
+    }
+    if (/link(ed)? game|connect.*game|game.*connect|game.*link|not.*appear|missing game/i.test(message)) {
+        return "To link a game, open a supported SSIA game, sign in through its SSIAVerse account flow using the same account as the website, then return to the website and open Dashboard → Linked Games. If a game is missing, check that it supports linking, that both sign-ins use the same account, and that your connection is working. Cloud saves appear separately under Cloud Saves.";
+    }
+    if (/cloud save|save data|save.*sync|sync.*save/i.test(message)) {
+        return "Cloud saves are displayed in a separate Cloud Saves section in your Account Dashboard. Their availability depends on the supported game's save-sync implementation and whether the data was successfully stored. Make sure the game is linked to the same SSIAVerse Account.";
+    }
+    if (/delete|deletion|remove.*account|close.*account/i.test(message)) {
+        return "The account deletion option is in Dashboard → Account Settings → Danger Zone. The action is irreversible and is intended to permanently remove your account and associated data, including supported cloud saves. Read the confirmation prompts carefully before proceeding.";
+    }
+    if (/username|display name|bio|profile|email address/i.test(message)) {
+        return "You can edit supported profile details under Dashboard → Account Settings. Display Name and Bio can be updated. Your username is currently fixed and cannot be changed through the website. The optional email field is not a self-service Firebase sign-in email-change feature.";
+    }
+    if (/register|create account|sign.?up|sign.?in|login|log in|dashboard|account/i.test(message)) {
+        return "The current web account flow uses Firebase Email/Password Authentication and requires a valid @gmail.com address. Choose Get Started or Sign In on the website, complete the form, then use the Account Dashboard to manage your profile, linked games, and cloud saves.";
+    }
+    if (/contact|support|email us|email address|reply address/i.test(message)) {
+        return "For further help, email ssiaverse_support@tenstudiosbc.my.id. This address uses Cloudflare Email Routing. Official replies come from tenstudiosbc.id@gmail.com for main TSBC matters or tengames.dev.id@gmail.com for TSBC Games matters. Verify the full sender address and never send your password or authentication codes.";
+    }
+    return "I can help with account registration and settings, linked games, cloud saves, and password reset or changes. Could you rephrase your question using one of those topics? I can only answer from the SSIAVerse Support Centre information.";
+}
+
+function handleSupportAssistantMessage(message) {
+    const cleanMessage = String(message || "").trim().slice(0, 400);
+    if (!cleanMessage) return;
+    appendSupportChatMessage(cleanMessage, "user");
+    appendSupportChatMessage(getSupportAssistantReply(cleanMessage), "bot");
+}
+
+function submitSupportChat(event) {
+    if (event) event.preventDefault();
+    const input = document.getElementById("supportChatInput");
+    if (!input) return;
+    const value = input.value.trim();
+    if (!value) return;
+    input.value = "";
+    handleSupportAssistantMessage(value);
+    input.focus();
+}
+
+function sendSupportQuick(message) {
+    handleSupportAssistantMessage(message);
 }
 
 async function showSupport() {
