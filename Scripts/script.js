@@ -140,6 +140,30 @@ function showToast(message, type) {
 }
 
 // ==================== DYNAMIC PAGE & COMPONENT LOADING ====================
+// Cloudflare rewrites email addresses in HTML responses and injects its decoder.
+// Because this site inserts fetched HTML with innerHTML, scripts inside those
+// fragments are inert. Re-run Cloudflare's own decoder from the top-level page
+// after inserting a fragment so protected email links/text become readable.
+function activateCloudflareEmailProtection(root) {
+    if (!root || typeof root.querySelectorAll !== "function") return;
+
+    const decoderScripts = root.querySelectorAll(
+        'script[src*="cloudflare-static/email-decode.min.js"]'
+    );
+
+    decoderScripts.forEach(function(inertScript) {
+        const src = inertScript.getAttribute("src");
+        inertScript.remove();
+        if (!src) return;
+
+        const decoder = document.createElement("script");
+        decoder.src = src;
+        decoder.async = false;
+        decoder.setAttribute("data-cfasync", "false");
+        document.body.appendChild(decoder);
+    });
+}
+
 const htmlCache = {};
 
 async function fetchHtml(path) {
@@ -182,6 +206,7 @@ async function loadComponent(name, containerSelector) {
 
     try {
         container.innerHTML = await fetchHtml("Components/" + name + ".html");
+        activateCloudflareEmailProtection(container);
         await initLoadedComponents(container);
     } catch (error) {
         console.error("Component load error:", error);
@@ -196,6 +221,7 @@ async function loadComponentsInRoot(root = document) {
         if (!name) return;
         try {
             element.innerHTML = await fetchHtml("Components/" + name + ".html");
+            activateCloudflareEmailProtection(element);
         } catch (error) {
             console.error("Component placeholder load error:", name, error);
             element.innerHTML = '<div class="load-error">Component "' + name + '" failed to load.</div>';
@@ -212,6 +238,7 @@ async function loadPage(pageName) {
     try {
         const pageHtml = await fetchHtml("Pages/" + pageName + ".html");
         pageRoot.innerHTML = pageHtml;
+        activateCloudflareEmailProtection(pageRoot);
         await loadComponentsInRoot(pageRoot);
 
         // FIX: Only auto-activate dashboard elements if this IS the dashboard page
