@@ -77,6 +77,62 @@
         <p>The dashboard's Account Settings area contains a Danger Zone with a Delete Account action. Account deletion is intended to permanently remove the account and associated data, including supported cloud saves. The website asks for confirmation more than once because this action is irreversible. Do not proceed unless you are certain.</p>
     </section>
 
+    <style>
+        .support-chat-fab { position:fixed; right:24px; bottom:24px; z-index:1200; width:60px; height:60px; border:0; border-radius:50%; display:grid; place-items:center; color:#fff; background:linear-gradient(135deg,#6366f1,#2563eb); box-shadow:0 10px 32px rgba(37,99,235,.38); cursor:pointer; font-size:1.35rem; transition:transform .2s,box-shadow .2s; }
+        .support-chat-fab:hover { transform:translateY(-3px); box-shadow:0 14px 36px rgba(37,99,235,.48); }
+        .support-chat-fab:focus-visible,.support-chat-send:focus-visible,.support-chat-close:focus-visible { outline:3px solid #a5b4fc; outline-offset:3px; }
+        .support-chat-window { position:fixed; right:24px; bottom:98px; z-index:1201; width:min(390px,calc(100vw - 28px)); height:min(590px,calc(100vh - 125px)); display:none; flex-direction:column; overflow:hidden; border:1px solid rgba(148,163,184,.24); border-radius:20px; background:#111827; color:#f8fafc; box-shadow:0 24px 70px rgba(0,0,0,.45); }
+        .support-chat-window.is-open { display:flex; animation:supportChatIn .18s ease-out; }
+        @keyframes supportChatIn { from { opacity:0; transform:translateY(10px) scale(.98); } to { opacity:1; transform:translateY(0) scale(1); } }
+        .support-chat-header { display:flex; align-items:center; gap:12px; padding:15px 16px; background:linear-gradient(110deg,#202b52,#172554); border-bottom:1px solid rgba(255,255,255,.1); }
+        .support-chat-avatar { width:38px; height:38px; flex:0 0 38px; display:grid; place-items:center; border-radius:13px; background:rgba(129,140,248,.2); color:#c7d2fe; }
+        .support-chat-heading { min-width:0; flex:1; }
+        .support-chat-heading strong { display:block; font-size:.95rem; color:#fff; }
+        .support-chat-heading span { display:block; margin-top:2px; color:#cbd5e1; font-size:.72rem; }
+        .support-chat-close { width:34px; height:34px; border:0; border-radius:9px; background:rgba(255,255,255,.08); color:#e2e8f0; cursor:pointer; }
+        .support-chat-messages { flex:1; overflow-y:auto; padding:16px 13px; display:flex; flex-direction:column; gap:12px; background:radial-gradient(ellipse at top right,rgba(79,70,229,.12),transparent 55%),#0b1220; }
+        .support-chat-message { max-width:88%; padding:11px 13px; border-radius:14px; font-size:.86rem; line-height:1.6; white-space:pre-wrap; overflow-wrap:anywhere; }
+        .support-chat-message.bot { align-self:flex-start; background:#1e293b; border:1px solid rgba(148,163,184,.13); color:#e2e8f0; border-top-left-radius:5px; }
+        .support-chat-message.user { align-self:flex-end; background:#3730a3; color:#fff; border-top-right-radius:5px; }
+        .support-chat-message strong { color:#fff; }
+        .support-chat-quick { display:flex; flex-wrap:wrap; gap:7px; padding:0 13px 12px; background:#0b1220; }
+        .support-chat-quick button { border:1px solid rgba(129,140,248,.4); border-radius:18px; padding:7px 10px; background:rgba(79,70,229,.12); color:#c7d2fe; font-size:.73rem; cursor:pointer; }
+        .support-chat-form { display:flex; gap:8px; padding:12px; border-top:1px solid rgba(148,163,184,.17); background:#111827; }
+        .support-chat-input { min-width:0; flex:1; border:1px solid #334155; border-radius:12px; padding:11px 12px; background:#0b1220; color:#f8fafc; font:inherit; font-size:.86rem; outline:none; }
+        .support-chat-input:focus { border-color:#818cf8; box-shadow:0 0 0 3px rgba(129,140,248,.14); }
+        .support-chat-send { width:42px; border:0; border-radius:12px; background:#4f46e5; color:#fff; cursor:pointer; }
+        .support-chat-disclaimer { padding:0 13px 10px; background:#111827; color:#94a3b8; font-size:.67rem; line-height:1.4; }
+        @media (max-width:480px) { .support-chat-fab { right:16px; bottom:16px; width:56px; height:56px; } .support-chat-window { right:10px; bottom:82px; width:calc(100vw - 20px); height:min(620px,calc(100vh - 105px)); } }
+    </style>
+
+    <button class="support-chat-fab" id="supportChatFab" type="button" aria-label="Open SSIAVerse Support Assistant" aria-expanded="false" aria-controls="supportChatWindow" onclick="toggleSupportChat(true)">
+        <i class="fas fa-comment-dots"></i>
+    </button>
+    <section class="support-chat-window" id="supportChatWindow" role="dialog" aria-modal="false" aria-label="SSIAVerse Support Assistant" aria-hidden="true">
+        <header class="support-chat-header">
+            <div class="support-chat-avatar"><i class="fas fa-headset"></i></div>
+            <div class="support-chat-heading">
+                <strong>SSIAVerse Support Assistant</strong>
+                <span><i class="fas fa-circle" style="color:#4ade80;font-size:.48rem;"></i> Scripted help · Website support only</span>
+            </div>
+            <button class="support-chat-close" type="button" aria-label="Close support assistant" onclick="toggleSupportChat(false)"><i class="fas fa-times"></i></button>
+        </header>
+        <div class="support-chat-messages" id="supportChatMessages" aria-live="polite" aria-relevant="additions">
+            <div class="support-chat-message bot">Hello! I'm the SSIAVerse Support Assistant. I can guide you through account management, linked games, and password help. What would you like help with?</div>
+        </div>
+        <div class="support-chat-quick" id="supportChatQuick">
+            <button type="button" onclick="sendSupportQuick('How do I manage my account?')">Account management</button>
+            <button type="button" onclick="sendSupportQuick('How do I link a game?')">Linked games</button>
+            <button type="button" onclick="sendSupportQuick('How do I reset my password?')">Reset password</button>
+        </div>
+        <form class="support-chat-form" onsubmit="submitSupportChat(event)">
+            <input class="support-chat-input" id="supportChatInput" type="text" maxlength="400" autocomplete="off" placeholder="Ask about your SSIAVerse Account..." aria-label="Your support question" required>
+            <button class="support-chat-send" type="submit" aria-label="Send message"><i class="fas fa-paper-plane"></i></button>
+        </form>
+        <div class="support-chat-disclaimer">This is a predefined, rule-based chatbot. It does not use an AI model, external API, or access private account data.</div>
+    </section>
+
+
     <section class="support-section" id="linked-games">
         <h2><i class="fas fa-gamepad"></i> 2. Linked Games</h2>
         <p>Supported SSIA games can associate their game account with your SSIAVerse Account. The current website displays linked-game records in the dashboard.</p>
