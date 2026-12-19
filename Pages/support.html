@@ -1,0 +1,129 @@
+<!-- SSIAVerse Support Centre -->
+<section class="support-center" aria-labelledby="supportTitle">
+    <style>
+        .support-center { max-width: 1100px; margin: 0 auto; padding: 2.5rem 1.25rem 4rem; color: var(--text-primary); }
+        .support-hero { padding: clamp(1.5rem,4vw,3rem); border: 1px solid rgba(99,102,241,.22); border-radius: 22px; background: linear-gradient(135deg,rgba(99,102,241,.14),rgba(14,165,233,.07)); margin-bottom: 1.5rem; }
+        .support-eyebrow { color: var(--accent-primary,#818cf8); font-size: .78rem; font-weight: 700; letter-spacing: .13em; text-transform: uppercase; margin-bottom: .65rem; }
+        .support-hero h1 { font-family: 'Orbitron',sans-serif; font-size: clamp(1.65rem,4vw,2.5rem); line-height: 1.25; margin-bottom: .8rem; }
+        .support-hero p { max-width: 720px; color: var(--text-secondary); line-height: 1.75; }
+        .support-jump-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(210px,1fr)); gap: .85rem; margin: 1.25rem 0 2.5rem; }
+        .support-jump { display: block; padding: 1.1rem; border-radius: 14px; border: 1px solid var(--border-color,rgba(99,102,241,.2)); background: var(--bg-card,rgba(255,255,255,.04)); color: var(--text-primary); text-decoration: none; transition: transform .2s,border-color .2s; }
+        .support-jump:hover { transform: translateY(-2px); border-color: var(--accent-primary,#818cf8); }
+        .support-jump i { display: block; color: var(--accent-primary,#818cf8); font-size: 1.35rem; margin-bottom: .7rem; }
+        .support-jump strong { display: block; margin-bottom: .3rem; }
+        .support-jump span { color: var(--text-secondary); font-size: .86rem; line-height: 1.5; }
+        .support-section { scroll-margin-top: 2rem; margin-top: 2.5rem; }
+        .support-section h2 { font-family: 'Orbitron',sans-serif; font-size: clamp(1.2rem,3vw,1.55rem); margin-bottom: .7rem; }
+        .support-section > p { color: var(--text-secondary); line-height: 1.75; margin-bottom: 1rem; }
+        .support-step-list { counter-reset: support-step; list-style: none; padding: 0; display: grid; gap: .8rem; margin: 1rem 0; }
+        .support-step-list li { counter-increment: support-step; position: relative; padding: 1rem 1rem 1rem 3.4rem; border: 1px solid var(--border-color,rgba(99,102,241,.18)); border-radius: 12px; background: var(--bg-card,rgba(255,255,255,.035)); color: var(--text-secondary); line-height: 1.65; }
+        .support-step-list li::before { content: counter(support-step); position: absolute; left: 1rem; top: 1rem; display: grid; place-items: center; width: 1.65rem; height: 1.65rem; border-radius: 50%; background: rgba(99,102,241,.16); color: var(--accent-primary,#818cf8); font-weight: 700; }
+        .support-note { padding: 1rem 1.15rem; margin: 1rem 0; border-left: 3px solid var(--accent-primary,#818cf8); border-radius: 0 10px 10px 0; background: rgba(99,102,241,.08); color: var(--text-secondary); line-height: 1.65; }
+        .support-note strong { color: var(--text-primary); }
+        .support-contact { padding: 1.35rem; margin-top: 2.5rem; border: 1px solid rgba(99,102,241,.25); border-radius: 16px; background: var(--bg-card,rgba(255,255,255,.04)); }
+        .support-contact h2 { margin-bottom: .55rem; }
+        .support-contact p { color: var(--text-secondary); line-height: 1.7; }
+        .support-contact a { color: var(--accent-primary,#818cf8); overflow-wrap: anywhere; }
+        .support-back { display: inline-flex; align-items: center; gap: .5rem; margin-top: 1.5rem; color: var(--accent-primary,#818cf8); text-decoration: none; }
+        @media (max-width: 600px) { .support-center { padding: 1.5rem .9rem 3rem; } .support-jump-grid { grid-template-columns: 1fr; } }
+    </style>
+
+    <header class="support-hero">
+        <div class="support-eyebrow"><i class="fas fa-headset"></i> SSIAVerse Account Services</div>
+        <h1 id="supportTitle">Support Centre</h1>
+        <p>Find guidance for managing your SSIAVerse Account, understanding linked games, and keeping your account secure. These instructions reflect the current website and Firebase account features.</p>
+    </header>
+
+    <nav class="support-jump-grid" aria-label="Support topics">
+        <a class="support-jump" href="#account-management" target="_self">
+            <i class="fas fa-user-cog"></i>
+            <strong>Accounts Management</strong>
+            <span>Registration, sign-in, profile settings, and account deletion.</span>
+        </a>
+        <a class="support-jump" href="#linked-games" target="_self">
+            <i class="fas fa-gamepad"></i>
+            <strong>Linked Games</strong>
+            <span>How game linking works and where to check your connections.</span>
+        </a>
+        <a class="support-jump" href="#password-help" target="_self">
+            <i class="fas fa-key"></i>
+            <strong>Password Help</strong>
+            <span>Reset a forgotten password or change a password while signed in.</span>
+        </a>
+    </nav>
+
+    <section class="support-section" id="account-management">
+        <h2><i class="fas fa-user-cog"></i> 1. Accounts Management</h2>
+        <p>Your SSIAVerse Account is used to access supported SSIAVerse web and game services. The current website uses Firebase Email/Password Authentication.</p>
+
+        <h3>Creating an account and signing in</h3>
+        <ol class="support-step-list">
+            <li>Open the SSIAVerse Account website and select <strong>Get Started</strong> or <strong>Sign In</strong>.</li>
+            <li>For the current web registration and authentication flow, use a valid <strong>@gmail.com</strong> address and your account password.</li>
+            <li>Follow the form to create your account or sign in. Firebase Authentication handles the sign-in credentials.</li>
+            <li>After signing in, open your Account Dashboard to view your profile, linked games, and available cloud-save information.</li>
+        </ol>
+
+        <h3>Managing your profile</h3>
+        <ol class="support-step-list">
+            <li>Sign in and open <strong>Account Settings</strong> from the dashboard sidebar.</li>
+            <li>You can update supported profile fields such as your <strong>Display Name</strong> and <strong>Bio</strong>.</li>
+            <li>Your username is shown as a fixed account identifier and <strong>cannot currently be changed</strong> through the website settings.</li>
+            <li>Select <strong>Save Changes</strong> to submit the profile update.</li>
+        </ol>
+        <div class="support-note"><strong>About your email:</strong> The account's Firebase email is used for authentication. The optional email field shown in the profile form is not currently a self-service email-change feature.</div>
+
+        <h3>Deleting your account</h3>
+        <p>The dashboard's Account Settings area contains a Danger Zone with a Delete Account action. Account deletion is intended to permanently remove the account and associated data, including supported cloud saves. The website asks for confirmation more than once because this action is irreversible. Do not proceed unless you are certain.</p>
+    </section>
+
+    <section class="support-section" id="linked-games">
+        <h2><i class="fas fa-gamepad"></i> 2. Linked Games</h2>
+        <p>Supported SSIA games can associate their game account with your SSIAVerse Account. The current website displays linked-game records in the dashboard.</p>
+        <h3>How linking works</h3>
+        <ol class="support-step-list">
+            <li>Open a supported SSIA game that includes SSIAVerse account linking.</li>
+            <li>Sign in through the game's SSIAVerse account flow using the same account you use on the website.</li>
+            <li>Once the game successfully links the account, return to the SSIAVerse Account website and sign in with that same account.</li>
+            <li>Open <strong>Linked Games</strong> in the dashboard sidebar. Your linked game should appear there when its linking record is available.</li>
+        </ol>
+        <h3>What appears in the dashboard?</h3>
+        <p>The Linked Games section lists games associated with your account. Depending on the data supplied by the game, an entry can show the game name, platform, linked status, and last-played or last-sync date. The dashboard also shows a linked-game count in the Account Overview.</p>
+        <div class="support-note"><strong>Can't see a game?</strong> Confirm that you signed into the game and website with the same SSIAVerse Account, that the game supports account linking, and that your device has a working internet connection. If it still does not appear, contact support and include the game title and a description of what happened. Never send your password or authentication codes.</div>
+        <p>Cloud saves are shown separately under <strong>Cloud Saves</strong>. Their availability depends on the supported game's save-sync implementation and the data successfully stored for your account.</p>
+    </section>
+
+    <section class="support-section" id="password-help">
+        <h2><i class="fas fa-key"></i> 3. How to Reset or Change Your Password</h2>
+        <h3>Reset a forgotten password</h3>
+        <p>If you cannot sign in because you forgot your password, use the password-reset option provided by the website.</p>
+        <ol class="support-step-list">
+            <li>Open the website's <strong>Sign In</strong> window.</li>
+            <li>Open the <strong>Recover Password</strong> option.</li>
+            <li>Enter the <strong>@gmail.com address associated with your Firebase account</strong>. The current reset form expects an email address, not a username or recovery code.</li>
+            <li>Select <strong>Send Recovery Link</strong>.</li>
+            <li>Check that Gmail inbox for the password-reset email from Firebase, then follow the instructions in that email to set a new password.</li>
+        </ol>
+        <div class="support-note"><strong>Didn't receive the email?</strong> Check Spam or Promotions, confirm that you entered the same Gmail address used by your SSIAVerse Account, and try again later if the service reports too many requests. The reset email is sent by Firebase Authentication.</div>
+
+        <h3>Change your password while signed in</h3>
+        <ol class="support-step-list">
+            <li>Sign in and open your Account Dashboard.</li>
+            <li>Select <strong>Security</strong> from the dashboard sidebar.</li>
+            <li>Enter your current password, then enter your new password and confirm it.</li>
+            <li>Select <strong>Change Password</strong>. The website reauthenticates your account with the current password before asking Firebase Authentication to update it.</li>
+        </ol>
+        <p>The current website enforces a minimum of 6 characters for a password change. For better security, use a unique password of at least 8 characters with a mix of letters, numbers, and symbols. Firebase may reject passwords that do not meet its security requirements.</p>
+        <div class="support-note"><strong>Security reminder:</strong> Never share your password, password-reset link, or authentication codes with anyone. TSBC support will not ask you to email these credentials.</div>
+    </section>
+
+    <section class="support-contact" id="contact-support">
+        <h2><i class="fas fa-envelope"></i> Still need help?</h2>
+        <p>For account access issues, missing linked games, privacy requests, or other SSIAVerse Account questions, contact the official support address:</p>
+        <p><strong><a href="mailto:ssiaverse_support@tenstudiosbc.my.id">ssiaverse_support@tenstudiosbc.my.id</a></strong></p>
+        <p>Messages sent to this address are routed using Cloudflare Email Routing. Official replies are sent from <strong>tenstudiosbc.id@gmail.com</strong> for main TSBC matters or <strong>tengames.dev.id@gmail.com</strong> for TSBC Games matters. Always verify the complete sender address before responding. Never email your password or authentication codes.</p>
+        <p>When contacting support, describe the issue, the affected game (if applicable), and the steps you have already tried. Do not include passwords, reset links, or authentication codes.</p>
+    </section>
+
+    <a class="support-back" href="?page=home" target="_self"><i class="fas fa-arrow-left"></i> Back to SSIAVerse Account Home</a>
+</section>
