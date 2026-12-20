@@ -541,12 +541,15 @@ async function showSupport() {
 }
 
 function showGameDetail(game) {
-    showToast(
-        game === "vc"
-            ? "SSIA Vanguard Chronicles - Is Available On PC(Windows) and Android"
-            : "SSIA ShadowFront - Coming Soon",
-        "info"
-    );
+    let message = "SSIA ShadowFront - Coming Soon";
+
+    if (game === "vc") {
+        message = "SSIA Vanguard Chronicles - Is Available On PC(Windows) and Android";
+    } else if (game === "sss4") {
+        message = "Sandy State Stories 4 - A TSBC Games title";
+    }
+
+    showToast(message, "info");
 }
 
 // ==================== DASHBOARD SECTIONS ====================
