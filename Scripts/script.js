@@ -607,8 +607,22 @@ function openSignInModal() {
 }
 
 function openRecoveryModal() {
-    const modal = document.getElementById("recoveryModal");
-    if (modal) modal.classList.add("active");
+    const authEmail = document.getElementById("authUsername");
+    const recoveryEmail = document.getElementById("recoveryUsername");
+    const authModal = document.getElementById("authModal");
+    const recoveryModal = document.getElementById("recoveryModal");
+
+    // Carry the email already entered in Sign In into the recovery form.
+    if (authEmail && recoveryEmail && authEmail.value.trim()) {
+        recoveryEmail.value = authEmail.value.trim();
+    }
+
+    if (authModal) authModal.classList.remove("active");
+    if (recoveryModal) recoveryModal.classList.add("active");
+
+    if (recoveryEmail) {
+        window.setTimeout(function() { recoveryEmail.focus(); }, 50);
+    }
 }
 
 function closeModal(id) {
@@ -640,6 +654,7 @@ function updateAuthModal() {
     const btnTextEl = document.getElementById("authBtnText");
     const toggleEl = document.getElementById("authToggleText");
     const confirmGroup = document.getElementById("confirmPasswordGroup");
+    const forgotPasswordRow = document.getElementById("forgotPasswordRow");
 
     if (titleEl) {
         titleEl.textContent = isSignUp ? "Sign Up" : "Sign In";
@@ -663,6 +678,12 @@ function updateAuthModal() {
 
     if (confirmGroup) {
         confirmGroup.style.display = isSignUp ? "block" : "none";
+    }
+
+    // Password recovery is available before authentication, but only while
+    // the visitor is in Sign In mode (not during account registration).
+    if (forgotPasswordRow) {
+        forgotPasswordRow.style.display = isSignUp ? "none" : "block";
     }
 
     // The existing field ID is retained for HTML compatibility,
