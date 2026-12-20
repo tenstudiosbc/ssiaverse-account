@@ -20,6 +20,10 @@
             </button>
         </form>
 
+        <div class="modal-footer" id="forgotPasswordRow" style="margin-top:0.75rem;padding-top:0;border-top:0;text-align:right;">
+            <p><a href="#" onclick="openRecoveryModal();return false;">Forgot password?</a></p>
+        </div>
+
         <div class="modal-footer">
             <p id="authToggleText">Do not have an account? <a onclick="toggleAuthMode()">Sign Up</a></p>
         </div>
@@ -36,11 +40,11 @@
         <div class="recovery-steps">
             <div class="recovery-info">
                 <i class="fas fa-info-circle"></i>
-                Enter your username below. If an email is associated with your account, we will send recovery instructions.
+                Enter the Gmail address associated with your SSIAVerse Account. We will send a password-reset link if the address is registered.
             </div>
             <form class="modal-form" id="recoveryForm" onsubmit="handleRecovery(event)">
                 <div class="form-group">
-                    <input type="text" class="form-input" id="recoveryUsername" placeholder="Enter your username" required>
+                    <input type="email" class="form-input" id="recoveryUsername" placeholder="yourname@gmail.com" autocomplete="email" required>
                 </div>
                 <button type="submit" class="btn btn-primary"><i class="fas fa-paper-plane"></i> Send Recovery Link</button>
             </form>
