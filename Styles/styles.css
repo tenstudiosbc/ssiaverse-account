@@ -384,3 +384,68 @@
     .nav-logo img { height: 28px; }
     .mobile-menu-btn { min-width: 42px; min-height: 42px; }
 }
+
+/* ===== RESPONSIVE GAME CARD WIDTH PATCH ===== */
+.game-showcase {
+    width:100%;
+    max-width:100%;
+    box-sizing:border-box;
+    padding-inline:clamp(0.65rem, 3.5vw, 1.5rem);
+}
+.games-card-list {
+    width:100%;
+    max-width: min(100%, 820px);
+    padding-inline:clamp(0rem, 1.5vw, 0.5rem);
+    box-sizing:border-box;
+}
+.game-card {
+    width:100%;
+    max-width:100%;
+    min-width:0;
+    min-height:clamp(88px, 12vw, 108px);
+    padding:clamp(0.65rem, 2.5vw, 1rem) clamp(0.7rem, 3vw, 1.25rem);
+    gap:clamp(0.65rem, 2.5vw, 1.15rem);
+}
+.game-card-logo {
+    flex:0 0 clamp(52px, 10vw, 76px);
+    width:clamp(52px, 10vw, 76px);
+    height:clamp(52px, 10vw, 76px);
+    max-width:clamp(52px, 10vw, 76px);
+}
+.game-card-info { min-width:0; overflow:hidden; }
+.game-card-info strong,
+.game-card-info span { max-width:100%; overflow-wrap:anywhere; }
+.game-card-arrow { margin-left:auto; }
+
+@media (max-width:600px) {
+    .game-showcase { padding-inline:0.75rem; }
+    .games-card-list { gap:0.75rem; padding:0; }
+    .game-card {
+        min-height:82px;
+        padding:0.65rem 0.75rem;
+        gap:0.7rem;
+        border-radius:14px;
+    }
+    .game-card-logo {
+        flex-basis:56px;
+        width:56px;
+        height:56px;
+        max-width:56px;
+    }
+    .game-card-info strong { font-size:clamp(0.76rem, 3.4vw, 0.92rem); }
+    .game-card-info span { font-size:clamp(0.68rem, 2.9vw, 0.8rem); }
+}
+@media (max-width:360px) {
+    .game-showcase { padding-inline:0.5rem; }
+    .game-card { padding:0.6rem; gap:0.55rem; }
+    .game-card-logo {
+        flex-basis:48px;
+        width:48px;
+        height:48px;
+        max-width:48px;
+    }
+    .game-card-info strong { font-size:0.75rem; }
+    .game-card-info span { font-size:0.67rem; }
+    .game-card-arrow { font-size:0.75rem; }
+}
+
