@@ -547,6 +547,8 @@ function showGameDetail(game) {
         message = "SSIA Vanguard Chronicles - Is Available On PC(Windows) and Android";
     } else if (game === "sss4") {
         message = "Sandy State Stories 4 - A TSBC Games title";
+    } else if (game === "traffic-freedrive") {
+        message = "Traffic FreeDrive - A TSBC Games title";
     }
 
     showToast(message, "info");
