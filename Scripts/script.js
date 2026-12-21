@@ -208,6 +208,10 @@ async function loadComponent(name, containerSelector) {
         container.innerHTML = await fetchHtml("Components/" + name + ".html");
         activateCloudflareEmailProtection(container);
         await initLoadedComponents(container);
+        if (name === "nav") {
+            if (currentUser) updateNavForUser();
+            else updateNavForGuest();
+        }
     } catch (error) {
         console.error("Component load error:", error);
         container.innerHTML = '<div class="load-error">Component "' + name + '" failed to load.</div>';
@@ -601,6 +605,10 @@ function showSection(section) {
 
 // ==================== MODALS ====================
 function openSignInModal() {
+    if (currentUser) {
+        showDashboard();
+        return;
+    }
     isSignUp = false;
     updateAuthModal();
 
@@ -1024,7 +1032,7 @@ async function loadUserData() {
 
             if (profileName) profileName.textContent = data.displayName || currentUsername;
             if (profileAvatar) profileAvatar.textContent = (data.displayName || currentUsername).charAt(0).toUpperCase();
-            if (profileUid) profileUid.textContent = "UID: " + uid.substring(0, 12) + "...";
+            if (profileUid) profileUid.textContent = "Firebase UID · " + uid.substring(0, 10) + "…";
             if (settingsUsername) settingsUsername.value = currentUsername;
             if (settingsDisplayName) settingsDisplayName.value = data.displayName || "";
             if (settingsEmail) {
@@ -1057,44 +1065,11 @@ async function loadUserData() {
         renderLinkedGames([]);
     }
 
-    // Load cloud saves from all linked games + web
-    try {
-        let allSaves = [];
+    // Cloud Save management has moved to TSBCPlay Launcher.
+    // The website intentionally does not read, display, download, or delete save files.
+    const statSaves = document.getElementById("statSaves");
+    if (statSaves) statSaves.textContent = "Launcher";
 
-        // Load saves from linked RPG Maker MV games
-        for (let i = 0; i < linkedGamesData.length; i++) {
-            const game = linkedGamesData[i];
-            try {
-                const savesSnapshot = await db.collection("vaultsave").doc(game.id).collection("users").doc(
-    game.userKey || currentUsername
-).collection("saves").get();
-                savesSnapshot.forEach(function(doc) {
-                    allSaves.push({ id: doc.id, gameId: game.id, ...doc.data() });
-                });
-            } catch (saveErr) {
-                console.error("Load saves error for game " + game.id + ":", saveErr);
-            }
-        }
-
-        // Load web saves (ssiavc-web)
-        try {
-            const webSavesSnapshot = await db.collection("vaultsave").doc(WEB_GAME_ID).collection("users").doc(currentUser.uid).collection("saves").get();
-            webSavesSnapshot.forEach(function(doc) {
-                allSaves.push({ id: doc.id, gameId: WEB_GAME_ID, ...doc.data() });
-            });
-        } catch (webSaveErr) {
-            console.error("Load web saves error:", webSaveErr);
-        }
-
-        const statSaves = document.getElementById("statSaves");
-        if (statSaves) statSaves.textContent = allSaves.length;
-        loadSavesList(allSaves);
-    } catch (error) {
-        console.error("Load saves error:", error);
-        const statSaves = document.getElementById("statSaves");
-        if (statSaves) statSaves.textContent = "0";
-        loadSavesList([]);
-    }
 }
 
 function renderLinkedGames(games) {
@@ -1149,6 +1124,35 @@ function loadSavesList(saves) {
             '</div></div>';
     });
     container.innerHTML = html;
+}
+
+
+async function copyFirebaseUID() {
+    if (!currentUser || !currentUser.uid) {
+        showToast("Sign in to access your Firebase UID.", "warning");
+        return;
+    }
+    const uid = currentUser.uid;
+    try {
+        if (navigator.clipboard && window.isSecureContext) {
+            await navigator.clipboard.writeText(uid);
+        } else {
+            const field = document.createElement("textarea");
+            field.value = uid;
+            field.setAttribute("readonly", "");
+            field.style.position = "fixed";
+            field.style.opacity = "0";
+            document.body.appendChild(field);
+            field.select();
+            const copied = document.execCommand("copy");
+            field.remove();
+            if (!copied) throw new Error("Clipboard unavailable");
+        }
+        showToast("Firebase UID copied to clipboard.", "success");
+    } catch (error) {
+        console.error("Copy Firebase UID error:", error);
+        showToast("Unable to copy UID. Please try again or copy it manually.", "error");
+    }
 }
 
 // ==================== ACCOUNT SETTINGS ====================
