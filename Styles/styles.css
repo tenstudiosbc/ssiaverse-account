@@ -449,3 +449,96 @@
     .game-card-arrow { font-size:0.75rem; }
 }
 
+
+
+/* ===== HOYOVERSE-INSPIRED TRANSPARENT GAME CARDS ===== */
+.game-showcase {
+    padding-block:3.5rem 4rem;
+}
+.games-card-list {
+    display:grid;
+    grid-template-columns:repeat(2, minmax(0, 1fr));
+    align-items:stretch;
+    gap:1rem;
+    max-width:900px;
+}
+.game-card {
+    position:relative;
+    min-height:116px;
+    padding:1.1rem 1.25rem;
+    gap:1rem;
+    background:transparent;
+    border:1px solid rgba(148,163,184,.2);
+    border-radius:14px;
+    box-shadow:none;
+    animation:none;
+    transition:border-color .22s ease, transform .22s ease, background-color .22s ease;
+}
+.game-card:hover {
+    background:rgba(255,255,255,.035);
+    border-color:rgba(129,140,248,.72);
+    box-shadow:0 8px 24px rgba(0,0,0,.12);
+    transform:translateY(-3px);
+}
+.game-card-logo {
+    flex:0 0 68px;
+    width:68px;
+    height:68px;
+    max-width:68px;
+    padding:0;
+    object-fit:contain;
+    border-radius:10px;
+    background:transparent;
+}
+.game-card-info {
+    gap:.38rem;
+}
+.game-card-info strong {
+    font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+    font-size:clamp(.88rem, 1.35vw, 1rem);
+    font-weight:700;
+    letter-spacing:-.015em;
+}
+.game-card-info span {
+    font-size:.78rem;
+    color:var(--text-muted);
+}
+.game-card-arrow {
+    align-self:center;
+    color:rgba(148,163,184,.7);
+}
+.game-card:hover .game-card-arrow {
+    color:var(--primary-light);
+}
+@media (max-width:680px) {
+    .games-card-list {
+        grid-template-columns:1fr;
+        gap:.75rem;
+    }
+    .game-card {
+        min-height:92px;
+        padding:.8rem .9rem;
+    }
+    .game-card-logo {
+        flex:0 0 58px;
+        width:58px;
+        height:58px;
+        max-width:58px;
+    }
+}
+@media (max-width:360px) {
+    .game-card {
+        padding:.7rem;
+        gap:.65rem;
+    }
+    .game-card-logo {
+        flex-basis:50px;
+        width:50px;
+        height:50px;
+        max-width:50px;
+    }
+}
+@media (prefers-reduced-motion:reduce) {
+    .game-card { transition:none; }
+    .game-card:hover { transform:none; }
+}
