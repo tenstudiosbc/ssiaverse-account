@@ -1,7 +1,7 @@
 <div class="main-content">
     <div class="dashboard" id="dashboard">
         <div class="dashboard-header">
-            <h2><i class="fas fa-th-large"></i> Account Dashboard</h2>
+            <div class="dashboard-heading-copy"><span class="section-eyebrow">SSIAVERSE ACCOUNT SERVICES</span><h2><i class="fas fa-th-large"></i> Account Dashboard</h2><p>Manage your account, game connections and security.</p></div>
             <button class="btn btn-outline btn-sm" onclick="signOut()">
                 <i class="fas fa-sign-out-alt"></i> Sign Out
             </button>
@@ -12,7 +12,7 @@
                 <div class="profile-card">
                     <div class="profile-avatar" id="profileAvatar">?</div>
                     <div class="profile-name" id="profileName">Guest</div>
-                    <div class="profile-uid" id="profileUid">Not signed in</div>
+                    <div class="profile-uid-row"><div class="profile-uid" id="profileUid">Firebase UID</div><button class="btn btn-outline btn-sm uid-copy-btn" type="button" onclick="copyFirebaseUID()"><i class="fas fa-copy"></i> Copy UID</button></div>
                 </div>
                 <ul class="sidebar-menu">
                     <li><a href="#" class="active" onclick="showSection('overview');return false;" data-section="overview"><i class="fas fa-home"></i> Overview</a></li>
@@ -34,8 +34,8 @@
                         </div>
                         <div class="stat-card">
                             <div class="stat-icon cyan"><i class="fas fa-cloud"></i></div>
-                            <div class="stat-value" id="statSaves">0</div>
-                            <div class="stat-label">Cloud Saves</div>
+                            <div class="stat-value stat-value-text" id="statSaves">Launcher</div>
+                            <div class="stat-label">Cloud Save Manager</div>
                         </div>
                         <div class="stat-card">
                             <div class="stat-icon purple"><i class="fas fa-clock"></i></div>
@@ -57,19 +57,22 @@
                 </div>
 
                 <div class="content-section" id="section-games">
-                    <h3><i class="fas fa-gamepad"></i> Linked Games</h3>
+                    <div class="dashboard-section-heading"><div><span class="section-eyebrow">YOUR LIBRARY</span><h3><i class="fas fa-gamepad"></i> Linked Games</h3></div><button class="btn btn-outline btn-sm" type="button" disabled aria-disabled="true"><i class="fas fa-link"></i> Link Device · Coming Soon</button></div>
                     <div class="linked-games-list" id="linkedGamesList"></div>
                 </div>
 
                 <div class="content-section" id="section-saves">
-                    <h3><i class="fas fa-cloud"></i> Cloud Saves</h3>
-                    <div class="saves-list" id="savesList">
-                        <div class="empty-state">
-                            <i class="fas fa-cloud-upload-alt"></i>
-                            <h4>No Cloud Saves Yet</h4>
-                            <p>Your game saves will appear here once you start playing and syncing.</p>
+                    <div class="dashboard-section-heading"><div><span class="section-eyebrow">TSBCPLAY LAUNCHER</span><h3><i class="fas fa-cloud"></i> Cloud Saves</h3></div><span class="feature-status"><i class="fas fa-lock"></i> Website access disabled</span></div>
+                    <div class="launcher-notice">
+                        <div class="launcher-notice-icon"><i class="fas fa-cloud-arrow-up"></i></div>
+                        <div class="launcher-notice-copy">
+                            <span class="notice-kicker">CLOUD SAVE MANAGEMENT</span>
+                            <h4>Managed through TSBCPlay Launcher</h4>
+                            <p>Cloud Save features are now handled by TSBCPlay Launcher. Sign in with your SSIAVerse Account, then select a supported cloud folder on your Windows device — OneDrive or Google Drive.</p>
+                            <p class="launcher-note"><i class="fas fa-shield-halved"></i> Your local save files won't be silently overwritten during cloud synchronization.</p>
                         </div>
                     </div>
+                    <div class="disabled-feature-row"><i class="fas fa-ban"></i><span>Cloud Save controls on this website are disabled.</span></div>
                 </div>
 
                 <div class="content-section" id="section-account">
