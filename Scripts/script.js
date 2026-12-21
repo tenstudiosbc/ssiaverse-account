@@ -1133,32 +1133,61 @@ function loadSavesList(saves) {
 
 
 async function copyFirebaseUID() {
-    if (!currentUser || !currentUser.uid) {
+    const user = auth && auth.currentUser ? auth.currentUser : currentUser;
+    const uid = user && user.uid ? String(user.uid) : "";
+
+    if (!uid) {
         showToast("Sign in to access your Firebase UID.", "warning");
-        return;
+        return false;
     }
-    const uid = currentUser.uid;
+
+    // Prefer the modern Clipboard API (requires HTTPS and a user gesture).
     try {
-        if (navigator.clipboard && window.isSecureContext) {
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
             await navigator.clipboard.writeText(uid);
-        } else {
-            const field = document.createElement("textarea");
-            field.value = uid;
-            field.setAttribute("readonly", "");
-            field.style.position = "fixed";
-            field.style.opacity = "0";
-            document.body.appendChild(field);
-            field.select();
-            const copied = document.execCommand("copy");
-            field.remove();
-            if (!copied) throw new Error("Clipboard unavailable");
+            showToast("Firebase UID copied to clipboard.", "success");
+            return true;
         }
+    } catch (clipboardError) {
+        console.warn("Clipboard API unavailable; trying compatibility copy:", clipboardError);
+    }
+
+    // Compatibility path for browsers/WebViews where Clipboard API is blocked.
+    let field;
+    try {
+        field = document.createElement("textarea");
+        field.value = uid;
+        field.setAttribute("readonly", "");
+        field.setAttribute("aria-hidden", "true");
+        field.style.position = "fixed";
+        field.style.top = "0";
+        field.style.left = "-9999px";
+        field.style.width = "1px";
+        field.style.height = "1px";
+        field.style.padding = "0";
+        field.style.opacity = "0";
+        document.body.appendChild(field);
+        field.focus();
+        field.select();
+        field.setSelectionRange(0, field.value.length);
+
+        const copied = document.execCommand("copy");
+        if (!copied) throw new Error("The browser rejected the copy command.");
+
         showToast("Firebase UID copied to clipboard.", "success");
+        return true;
     } catch (error) {
-        console.error("Copy Firebase UID error:", error);
-        showToast("Unable to copy UID. Please try again or copy it manually.", "error");
+        console.error("Copy Firebase UID failed:", error);
+        // Do not report success if the browser refused both copy methods.
+        showToast("Your browser blocked clipboard access. Please allow clipboard permission and try again.", "error");
+        return false;
+    } finally {
+        if (field && field.parentNode) field.parentNode.removeChild(field);
     }
 }
+
+// Keep the handler explicitly available to the dashboard's inline button.
+window.copyFirebaseUID = copyFirebaseUID;
 
 // ==================== ACCOUNT SETTINGS ====================
 async function updateAccount(e) {
