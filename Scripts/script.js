@@ -245,6 +245,9 @@ async function loadPage(pageName) {
         activateCloudflareEmailProtection(pageRoot);
         if (pageName === "support") initSupportAssistant(pageRoot);
         await loadComponentsInRoot(pageRoot);
+        if (pageName === "dashboard" && currentUser) {
+            await loadUserData();
+        }
 
         // FIX: Only auto-activate dashboard elements if this IS the dashboard page
         if (pageName === "dashboard") {
@@ -1015,6 +1018,8 @@ async function loadUserData() {
     if (!currentUser || !currentUsername) return;
 
     const uid = currentUser.uid;
+    const profileUid = document.getElementById("profileUid");
+    if (profileUid) profileUid.textContent = "Firebase UID · " + uid.substring(0, 10) + "…";
 
     // Load account profile
     try {
@@ -1455,46 +1460,5 @@ async function deleteAccount() {
         updateNavForGuest();
     } catch (error) {
         showToast("Failed to delete account: " + error.message, "error");
-    }
-}
-
-// ==================== SAVE MANAGEMENT ====================
-async function downloadSave(saveId, gameId) {
-    if (!currentUsername || !gameId) return;
-    try {
-        const userKey = gameId === WEB_GAME_ID
-            ? currentUser.uid
-            : currentUsername;
-
-        const doc = await db.collection("vaultsave").doc(gameId).collection("users").doc(userKey).collection("saves").doc(saveId).get();
-        if (doc.exists) {
-            const data = doc.data();
-            const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement("a");
-            a.href = url;
-            a.download = "save_" + gameId + "_" + saveId + ".json";
-            a.click();
-            URL.revokeObjectURL(url);
-            showToast("Save downloaded", "success");
-        }
-    } catch (error) {
-        showToast("Download failed: " + error.message, "error");
-    }
-}
-
-async function deleteSave(saveId, gameId) {
-    if (!confirm("Delete this save? This cannot be undone.")) return;
-    if (!currentUsername || !gameId) return;
-    try {
-        const userKey = gameId === WEB_GAME_ID
-            ? currentUser.uid
-            : currentUsername;
-
-        await db.collection("vaultsave").doc(gameId).collection("users").doc(userKey).collection("saves").doc(saveId).delete();
-        showToast("Save deleted", "success");
-        loadUserData();
-    } catch (error) {
-        showToast("Delete failed: " + error.message, "error");
     }
 }
